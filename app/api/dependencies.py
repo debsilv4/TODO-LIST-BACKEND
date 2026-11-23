@@ -16,6 +16,7 @@ from app.repositories.usuario import UsuarioRepositorio
 from app.repositories.tarefa import TarefaRepositorio
 from app.services.usuario import UsuarioServico
 from app.services.tarefa import TarefaServico
+from app.services.analytics import AnalyticsServico
 
 
 bearer = HTTPBearer(auto_error=False)
@@ -50,6 +51,10 @@ def obter_tarefa_servico(
 
     return TarefaServico(repositorio)
 
+def obter_analytics_servico(
+    sessao: Session = Depends(obter_sessao),
+) -> AnalyticsServico:
+    return AnalyticsServico(TarefaRepositorio(sessao))
 
 def obter_usuario_atual(
     credenciais: Annotated[

@@ -3,12 +3,10 @@
 
 from datetime import date
 from typing import Annotated
-
 from fastapi import APIRouter, Depends, Query, Response, status
-
-from app.api.dependencies import UsuarioAtual, obter_tarefa_servico
-from app.schemas import ResumoOut, TarefaCreate, TarefaUpdate, TarefaOut
-from app.services import TarefaServico
+from app.api.dependencies import UsuarioAtual, obter_analytics_servico, obter_tarefa_servico
+from app.schemas import AnalyticsOut, ResumoOut, TarefaCreate, TarefaOut, TarefaUpdate
+from app.services import AnalyticsServico, TarefaServico
 from app.services.tarefa import AlteracoesDaTarefa
 from app.repositories import FiltroDeTarefas
 from app.models.enums import (
@@ -112,7 +110,19 @@ def resumo_tasks(
 ) -> ResumoOut:
     return servico.resumo(usuario.id)
 
-
+@router.get(
+    "/analytics",
+    response_model=AnalyticsOut,
+    summary="Análises para a página Analytics (calculadas com pandas)",
+)
+def analytics_tasks(
+    usuario: UsuarioAtual,
+    servico: Annotated[AnalyticsServico, Depends(obter_analytics_servico)],
+    dias: Annotated[
+        int, Query(ge=1, le=90, description="Tamanho da janela de `concluídas por dia`")
+    ] = 7,
+) -> AnalyticsOut:
+    return servico.calcular(usuario.id, dias=dias)
 @router.get(
     "/{tarefa_id}",
     response_model=TarefaOut,

@@ -1,6 +1,9 @@
 
 """Schemas Pydantic: contratos de entrada e saída da API."""
-
+from app.schemas.analytics import (
+    AnalyticsOut,
+    ConcluidasNoDia,
+)
 from app.schemas.base import (
     DataHoraUTC,
     EsquemaDeEntrada,
@@ -22,6 +25,8 @@ from app.schemas.usuario import (
 )
 
 __all__ = [
+    "AnalyticsOut",
+    "ConcluidasNoDia",
     "DataHoraUTC",
     "EsquemaDeEntrada",
     "EsquemaDeSaida",
