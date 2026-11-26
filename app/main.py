@@ -1,11 +1,10 @@
 """Ponto de entrada: cria o app, registra as rotas e traduz erros em HTTP."""
-
+ 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.api.routers import tasks, usuarios
 from app.core.config import obter_configuracao
@@ -18,7 +17,7 @@ from app.core.exceptions import (
     RegraDeNegocioViolada,
 )
 from app.db.database import criar_tabelas
-
+ 
 STATUS_POR_ERRO: tuple[tuple[type[ErroDeDominio], int], ...] = (
     (RecursoNaoEncontrado, 404),
     (EmailJaCadastrado, 409),
@@ -26,8 +25,8 @@ STATUS_POR_ERRO: tuple[tuple[type[ErroDeDominio], int], ...] = (
     (RegraDeNegocioViolada, 422),
     (ErroDeDominio, 400),
 )
-
-
+ 
+ 
 @asynccontextmanager
 async def ciclo_de_vida(_app: FastAPI) -> AsyncIterator[None]:
     """Confere a configuração e prepara o banco na subida da aplicação.
@@ -39,25 +38,20 @@ async def ciclo_de_vida(_app: FastAPI) -> AsyncIterator[None]:
     obter_configuracao().segredo_jwt()
     criar_tabelas()
     yield
-
-
+ 
+ 
 app = FastAPI(
     title="Todo List API",
-    description= ("Backend do ToDo List - curso Desenvolvedor Full Stack (SENAC)."
-                "Para usar as rotas protegidas: faça login em `POST /usuarios/login`,"
-                "copie o `accessToken` e cole no botão **Authorize**."
-            ),
-    version="0.13.0",
+    description=(
+        "Backend do ToDo List — curso Desenvolvedor Full Stack (SENAC).\n\n"
+        "Para usar as rotas protegidas: faça login em `POST /usuarios/login`, "
+        "copie o `accessToken` e cole no botão **Authorize**."
+    ),
+    version="1.0.0",
     lifespan=ciclo_de_vida,
 )
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=(obter_configuracao().origens_permitidas),
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-    expose_headers=["X-Total-Count"],
-)
+ 
+ 
 @app.exception_handler(ErroDeDominio)
 async def tratar_erro_de_dominio(
     _request: Request, excecao: ErroDeDominio
@@ -70,8 +64,8 @@ async def tratar_erro_de_dominio(
     return JSONResponse(
         status_code=codigo, content={"detail": excecao.mensagem}, headers=cabecalhos
     )
-
-
+ 
+ 
 def _mensagem_de_validacao(erro: dict[str, Any]) -> tuple[str, str]:
     """Traduz um erro do Pydantic em (campo, mensagem em português)."""
     campo = str(erro["loc"][-1]) if erro.get("loc") else "dados"
@@ -98,15 +92,15 @@ def _mensagem_de_validacao(erro: dict[str, Any]) -> tuple[str, str]:
         # Mensagens dos nossos próprios validadores já estão em português.
         return campo, str(erro.get("msg", "")).removeprefix("Value error, ")
     return campo, mensagens.get(tipo, f"Valor inválido em '{campo}'.")
-
-
+ 
+ 
 @app.exception_handler(RequestValidationError)
 async def tratar_erro_de_validacao(
     _request: Request, excecao: RequestValidationError
 ) -> JSONResponse:
     """Responde 422 com `detail` sempre em TEXTO, em português.
-   
-    O padrão do FastAPI devolve `detail`  como uma lista de objetos em inglês -
+ 
+    O padrão do FastAPI devolve `detail` como uma lista de objetos em inglês -
     difícil de mostrar ao usuário. Aqui `detail` traz a primeira mensagem
     pronta para exibir, e `erros` traz a lista completa, campo a campo.
     """
@@ -118,9 +112,14 @@ async def tratar_erro_de_validacao(
         status_code=422,
         content={"detail": erros[0]["mensagem"] if erros else "Dados inválidos.", "erros": erros},
     )
+ 
+ 
 app.include_router(usuarios.router)
 app.include_router(tasks.router)
+ 
+ 
 @app.get("/", tags=["Status"], summary="Verificar se a API está no ar")
 def raiz() -> dict[str, str]:
     """Confirma que a API está no ar e indica onde está a documentação."""
     return {"mensagem": "Todo List API no ar", "documentacao": "/docs"}
+ 
