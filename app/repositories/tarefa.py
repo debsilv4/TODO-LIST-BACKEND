@@ -64,10 +64,14 @@ class TarefaRepositorio(RepositorioBase[Tarefa]):
         )
 
     def _coluna_de_ordenacao(self, campo: CampoOrdenacao):
+        campo = CampoOrdenacao(campo)
+
         colunas = {
             CampoOrdenacao.CRIADO_EM: Tarefa.criado_em,
             CampoOrdenacao.PRAZO: Tarefa.prazo,
             CampoOrdenacao.PRIORIDADE: self._ORDEM_POR_PRIORIDADE,
+            CampoOrdenacao.TITULO: Tarefa.titulo,
+            CampoOrdenacao.ATUALIZADO_EM: Tarefa.atualizado_em,
         }
 
         return colunas[campo]
