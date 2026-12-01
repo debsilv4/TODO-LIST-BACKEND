@@ -18,6 +18,9 @@ from app.schemas.tarefa import (
 )
 
 from app.schemas.usuario import (
+    EsqueciSenhaIn,
+    MensagemOut,
+    RedefinirSenhaIn,
     SessaoOut,
     UsuarioCreate,
     UsuarioLogin,
